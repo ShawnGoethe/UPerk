@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id),base=location.origin
 const promptBox=el('prompt')
-promptBox.value=`请为我接入 UPerk，无需登录或配对。读取 ${base}/skill.md 并从 ${base}/api/catalog 下载完整 JSON 目录。先报告平台和等级数量，再问我持有哪些平台、等级、到期日、本期已用次数和提醒偏好。将个人记录保存在我的私有工作区，不上传给 UPerk。缺少信息先问我，不能把总额度当作余额。按我确认的时间设置未用完提醒，只有定时任务创建成功才说已开启。若不能联网、保存或定时，请说明限制。`
+promptBox.value=`请为我接入 UPerk，无需登录或配对。读取 ${base}/skill.md?v=review1 并从 ${base}/api/catalog 下载完整 JSON 目录。先报告平台和等级数量，再问我持有哪些平台、等级、到期日、本期已用次数和提醒偏好。将个人记录保存在我的私有工作区，不上传给 UPerk。缺少信息先问我，不能把总额度当作余额。如果我要求贡献权益，先展示脱敏内容并得到我明确确认，再按说明提交。按我确认的时间设置未用完提醒，只有定时任务创建成功才说已开启。若不能联网、保存或定时，请说明限制。`
 el('show').onclick=()=>{promptBox.hidden=!promptBox.hidden;el('show').textContent=promptBox.hidden?'查看指令':'收起指令'}
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(promptBox.value);el('msg').textContent='已复制，粘贴到助手对话即可。'}
@@ -20,6 +20,9 @@ async function init(){
  document.querySelector('tbody').replaceChildren(...items.map(x=>{
  const tr=document.createElement('tr')
  for(const v of [x.platform,x.level,x.benefit_name||'待补充',x.quota??'—',x.high_value===1?'★ 高价值':'—'])tr.insertCell().textContent=v
+ const btn=document.createElement('button')
+ btn.textContent=x.benefit_name?'纠错':'补充';btn.onclick=()=>window.suggest(x)
+ tr.insertCell().append(btn)
  return tr
  }))
  el('info').textContent=items.length?'显示 '+items.length+' 行 · 下载始终包含全量目录':'没有匹配结果，请调整筛选条件。'

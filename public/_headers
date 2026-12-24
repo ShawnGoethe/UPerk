@@ -1,0 +1,8 @@
+/admin*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+/skill.md
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff

@@ -11,3 +11,6 @@ __pycache__/
 
 uperk/
 profile.json
+
+.admin-*
+UPerk-local.html

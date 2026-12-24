@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UPerk · 会员权益目录</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><header><strong><i>U</i> UPerk</strong><nav><a href="/skill.md">接入说明</a><a href="https://github.com/ShawnGoethe/UPerk">GitHub ↗</a></nav></header>
+<title>UPerk · 会员权益目录</title><link rel="stylesheet" href="/style.css?v=review1"><script defer src="/app.js?v=review1"></script></head>
+<body><header><strong><i>U</i> UPerk</strong><nav><a href="/skill.md?v=review1">接入说明</a><a href="https://github.com/ShawnGoethe/UPerk">GitHub ↗</a></nav></header>
 <main><section><div><small>UPERK / 会员权益目录</small>
 <h1>你的会员权益，<br>交给助手记。</h1>
 <p>复制指令给 WorkBuddy、OpenClaw 等助手。<br>选好平台和等级，让助手记录到期日和未用次数。</p>
@@ -9,8 +9,20 @@
 <p class="note">免登录 · 无需配对码 · 个人记录由你的助手保管</p></div>
 <aside><small>示例对话</small><div>我有美团黑金，帮我看看酒店权益。</div><article>免费升房每季度 3 次，酒店免费早餐每季度 2 次。这个季度分别用过几次？</article><div>升房用过 1 次，早餐没用过。到期前 7 天提醒我。</div></aside></section>
 <textarea id="prompt" hidden readonly aria-label="接入指令"></textarea><span role="status" id="msg"></span>
-<div class="row"><h2>全部权益</h2><nav><a href="/api/catalog" download="uperk.json">下载 JSON ↓</a><a href="/api/catalog.csv">下载 CSV ↓</a></nav></div>
+<div class="row"><h2>全部权益</h2><button onclick="suggest()">＋ 贡献权益</button><nav><a href="/api/catalog" download="uperk.json">下载 JSON ↓</a><a href="/api/catalog.csv">下载 CSV ↓</a></nav></div>
 <a href="/editor.html" target="_blank" rel="noopener">编辑本地副本 ↗</a><p id="stats">正在加载…</p>
 <div class="filters"><input id="q" type="search" placeholder="搜索平台、等级或权益" aria-label="搜索"><select id="platform" aria-label="平台"></select><select id="level" aria-label="等级"></select><label><input type="checkbox" id="high"> 高价值建议</label></div>
-<div class="wrap"><table><thead><tr><th>平台</th><th>等级</th><th>权益名称</th><th>次数 / 条件</th><th>高价值建议</th></tr></thead><tbody></tbody></table></div>
-<p id="info"></p><footer>携程、美团与京东 PLUS 明细来自微信小程序，活动可能变化，标签为整理建议。实际权益以平台为准。主动提醒需要助手支持定时任务及通知。</footer></main></body></html>
+<div class="wrap"><table><thead><tr><th>平台</th><th>等级</th><th>权益名称</th><th>次数 / 条件</th><th>高价值建议</th><th style="width:78px">反馈</th></tr></thead><tbody></tbody></table></div>
+<p id="info"></p><footer>携程、美团与京东 PLUS 明细来自微信小程序，活动可能变化，标签为整理建议。实际权益以平台为准。主动提醒需要助手支持定时任务及通知。 · <a href="/admin">管理审核</a> · <a href="https://github.com/ShawnGoethe/UPerk/issues/new?title=【权益】" target="_blank" rel="noopener">GitHub 公开投稿</a></footer>
+<dialog id="suggest"><form id="send">
+<h2>提交权益建议</h2><p id="context"></p>
+<label>平台<input name="platform" required maxlength="80"></label>
+<label>等级<input name="level" required maxlength="80"></label>
+<label>权益名称<input name="benefit_name" required maxlength="80"></label>
+<label>次数或条件<input name="quota" placeholder="例如 2次/月、共3次、不限次" required maxlength="300"></label>
+<label>高价值建议<select name="high_value"><option value="">未标记</option><option value="1">是</option><option value="0">否</option></select></label>
+<label>来源或说明（仅供审核）<textarea name="note" maxlength="600" placeholder="可填写官方规则链接或纠错依据"></textarea></label>
+<label>截图（选填，仅管理员可见，处理后清除）<input type="file" accept="image/jpeg,image/png,image/webp"></label>
+<input hidden name="trap" tabindex="-1"><label><input type="checkbox" required> 我已遮挡姓名、手机号、订单及会员编号，同意审核后公开权益字段。</label>
+<output role="alert"></output><button type="submit">提交审核</button><button type="button" onclick="this.closest('dialog').close()">取消</button></form></dialog>
+<script src="/contribute.js"></script></main></body></html>

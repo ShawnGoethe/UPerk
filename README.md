@@ -37,6 +37,7 @@ npx wrangler d1 execute uperk --remote --file templates.sql
 npx wrangler d1 execute uperk --remote --file meituan.sql
 npx wrangler d1 execute uperk --remote --file jd.sql
 npx wrangler d1 execute uperk --remote --file ctrip.sql
+npx wrangler d1 execute uperk --remote --file review.sql
 npx wrangler deploy
 ~~~
 
@@ -45,3 +46,26 @@ npx wrangler deploy
 ## 本地编辑
 
 在首页选择「编辑本地副本」，可直接编辑、新增、删除和导出 CSV。草稿仅保存在当前浏览器，不会更新公共目录。运行 node offline.mjs 可生成内嵌完整初始数据的 UPerk-local.html。离线文件的浏览器存储可能受限，请导出 CSV 备份。
+
+## 投稿与审核
+
+网页可直接贡献、逐行纠错或附一张已脱敏的图片。助手使用 [投稿协议](public/skill.md)，须先让用户确认。每个来源 IP 每个整点小时允许 15 次请求。公开 GitHub Issues 请以「【权益】」开头，不要附个人信息。管理员点击导入后，从最近 100 个开放条目中筛选前 40 个匹配项，按编号去重。导入只读取内容，不会回复或关闭 Issue。
+
+在 /admin 检查原始记录、来源与证据，可改后发布、驳回，或从纠错单下架原权益。GitHub 来稿需先手动核对并填写结构化字段。同名纠错请勾选覆盖。通过后刷新公共目录即可见。历史记录保存在 D1，未同步到 Git 文件或离线快照。图片仅供审核，审核后清除；超过 30 天的待审图片在后续新限流时段有请求时清理。文字与处理历史持续保存。AI 来源为投稿者自报。限流不能完全阻止垃圾信息。
+
+### 部署或恢复后台
+
+1. 部署前在本地 wrangler.jsonc 设置 vars.ADMIN_ID 和 vars.REPO_ID，均为 GitHub 数字 ID 的字符串。可从 api.github.com/users/用户名 和 api.github.com/repos/用户名/仓库名 的 id 字段获取。未设置管理员时仍需初始化 review.sql 才能读取目录。
+2. 在受信任的项目目录运行以下命令。已有初始化码文件时，请先安全移走旧文件。恢复操作会替换旧初始化码。只有具备 D1 写入权限的维护者可重新生成。
+
+~~~bash
+node setup-admin.mjs
+npx wrangler d1 execute uperk --remote --file .admin-init.sql --yes
+npx wrangler deploy
+~~~
+
+3. 打开 /admin，在首次配置中输入 .admin-code.txt 的内容。初始化码 24 小时内仅有效一次，登录会话有效 8 小时。使用后删除本地明文副本。不要分享或提交这些文件。
+4. 点击后台的创建 OAuth App 链接，填写本站首页及后台显示的回调地址。仅在后台输入 Client ID 和 Client Secret。凭据保存在私有 D1，限制数据库访问和备份权限。使用另一浏览器窗口测试 GitHub 登录，只有配置的管理员编号可进入。无需授予仓库写入权限。
+
+本地测试先运行 node test.mjs，再运行 node review-test.mjs。
+

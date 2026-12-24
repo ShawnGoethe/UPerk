@@ -1,3 +1,4 @@
+import {review} from './review.mjs'
 import {publicAPI} from './catalog.mjs'
 import {randomBytes,createHash,timingSafeEqual,pbkdf2Sync} from 'node:crypto'
 import {Buffer} from 'node:buffer'
@@ -71,6 +72,16 @@ function parseCSV(s){
 }
 async function handle(req,env){
  const url=new URL(req.url),p=url.pathname,m=req.method,route=m+' '+p
+ if(p==='/admin'||p==='/admin/'){
+  const asset=await env.ASSETS.fetch(new URL('/admin',url).href,{redirect:'manual'})
+  if(asset.status===200){
+   const res=new Response(asset.body,asset)
+   res.headers.set('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+   res.headers.set('Cache-Control','no-store')
+   return res
+  }
+ }
+ if(p==='/api/submissions'||p.startsWith('/api/admin/'))return review(req,env)
  if(['/api/catalog','/api/catalog.csv'].includes(p))return publicAPI(req,env,p)
  if(p==='/api/register')return reply({error:'请直接使用公共目录'},403)
  if(!p.startsWith('/api/'))return env.ASSETS.fetch(req)

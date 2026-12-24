@@ -10,14 +10,28 @@ const query = `SELECT t.id AS level_id,t.platform,t.level,
 
 export async function catalog(env) {
  const {results}=await env.DB.prepare(query).all()
- return results.map(r=>{
+ const changes=await env.DB.prepare("SELECT original,result,state FROM proposals WHERE state IN ('approved','deleted') ORDER BY reviewed").all()
+ const levels=new Map(results.map(r=>[JSON.stringify([r.platform,r.level]),r.level_id]))
+ const key=x=>JSON.stringify([x.platform,x.level,x.benefit_name])
+ const rows=new Map(results.map(x=>[key(x),x]))
+ let next=Math.max(0,...levels.values())
+ for(const event of changes.results){
+  const old=JSON.parse(event.original),x=JSON.parse(event.result)
+  if(old)rows.delete(key(old))
+  if(!x)continue
+  const group=JSON.stringify([x.platform,x.level])
+  if(!levels.has(group))levels.set(group,++next)
+  rows.delete(key({...x,benefit_name:null}))
+  rows.set(key(x),{level_id:levels.get(group),...x})
+ }
+ return [...rows.values()].sort((a,b)=>a.level_id-b.level_id).map(r=>{
   const parts=r.quota?.match(/^(\d+)次\/(年|半年|季度|月)$/)
   return {...r,times:parts?Number(parts[1]):(/^共\d+次$/.test(r.quota)?Number(r.quota.slice(1,-1)):null),period:parts?.[2]??null}
  })
 }
 export async function publicAPI(req,env,path){
  if(!['GET','HEAD','OPTIONS'].includes(req.method))return new Response(null,{status:405})
- const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Cache-Control':'public, max-age=300'}
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Cache-Control':'no-cache'}
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  const rows=await catalog(env)
  if(path==='/api/catalog.csv'){

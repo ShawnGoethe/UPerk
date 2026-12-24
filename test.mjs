@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import worker from './worker.mjs'
 const db=new DatabaseSync(':memory:')
-for(const f of ['schema','templates','meituan','jd','ctrip'])db.exec(readFileSync(f+'.sql','utf8'))
+for(const f of ['schema','templates','meituan','jd','ctrip','review'])db.exec(readFileSync(f+'.sql','utf8'))
 const env={DB:{prepare(q){const stmt=db.prepare(q);return {all:()=>({results:stmt.all()})}}}}
 const get=(p,method='GET')=>worker.fetch(new Request('https://example.org/api/'+p,{method}),env)
 const rows=await (await get('catalog')).json()

@@ -16,5 +16,9 @@
       "database_name": "uperk",
       "database_id": "YOUR_D1_DATABASE_ID"
     }
-  ]
+  ],
+  "vars": {
+    "ADMIN_ID": "",
+    "REPO_ID": ""
+  }
 }
