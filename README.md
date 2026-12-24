@@ -1,6 +1,8 @@
 # UPerk · 会员权益目录
 
-打开站点，复制一段话给 WorkBuddy、OpenClaw 或其他联网助手。公开目录无需注册、登录、密钥或配对码。个人平台选择、到期日、使用记录及提醒留在你选择的助手环境。
+适用于 WorkBuddy、OpenClaw、Hermes、LightVela 和其他 AI 助手 的通用接入指令。可联网时读取接入文档和目录，无法联网时请附上技能说明与目录 CSV。能否保存记录、定时提醒和原生安装技能取决于助手版本与权限。
+
+打开站点，复制一段话给 WorkBuddy、OpenClaw、Hermes、LightVela 和其他 AI 助手。公开目录无需注册、登录、密钥或配对码。个人平台选择、到期日、使用记录及提醒留在你选择的助手环境。
 
 ## 复制即用
 
@@ -69,4 +71,5 @@ npx wrangler deploy
 4. 点击后台的创建 OAuth App 链接，填写本站首页及后台显示的回调地址。仅在后台输入 Client ID 和 Client Secret。凭据保存在私有 D1，限制数据库访问和备份权限。使用另一浏览器窗口测试 GitHub 登录，只有配置的管理员编号可进入。无需授予仓库写入权限。
 
 本地测试先运行 node test.mjs，再运行 node review-test.mjs。
+
 
