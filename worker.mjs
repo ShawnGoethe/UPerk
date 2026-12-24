@@ -82,7 +82,7 @@ async function handle(req,env){
   }
  }
  if(p==='/api/submissions'||p.startsWith('/api/admin/'))return review(req,env)
- if(['/api/catalog','/api/catalog.csv'].includes(p))return publicAPI(req,env,p)
+ if(['/api/catalog','/api/catalog.csv','/api/catalog/version'].includes(p))return publicAPI(req,env,p)
  if(p==='/api/register')return reply({error:'请直接使用公共目录'},403)
  if(!p.startsWith('/api/'))return env.ASSETS.fetch(req)
  const sql=(s,...args)=>env.DB.prepare(s).bind(...args)

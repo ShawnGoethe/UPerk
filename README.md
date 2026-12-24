@@ -20,6 +20,7 @@
 | GET 路径 | 内容 |
 |---|---|
 | /skill.md | 接入、记账、提醒和隐私规则 |
+| /api/catalog/version | 权益更新时间 updated_ms，首次或版本不同时全量刷新目录，保留个人台账 |
 | /api/catalog | 全部平台与等级的 JSON 数组，无分页 |
 | /api/catalog.csv | UTF-8 CSV，含次数及周期 |
 
@@ -41,6 +42,7 @@ npx wrangler d1 execute uperk --remote --file jd.sql
 npx wrangler d1 execute uperk --remote --file ctrip.sql
 npx wrangler d1 execute uperk --remote --file cards.sql
 npx wrangler d1 execute uperk --remote --file review.sql
+npx wrangler d1 execute uperk --remote --file catalog-clock.sql
 npx wrangler deploy
 ~~~
 
@@ -64,6 +66,7 @@ npx wrangler deploy
 ~~~bash
 node setup-admin.mjs
 npx wrangler d1 execute uperk --remote --file .admin-init.sql --yes
+npx wrangler d1 execute uperk --remote --file catalog-clock.sql
 npx wrangler deploy
 ~~~
 

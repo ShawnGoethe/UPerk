@@ -1,4 +1,3 @@
-import built from './built.mjs'
 const query = `SELECT t.id AS level_id,t.platform,t.level,
  COALESCE(b.benefit_name,c.benefit_name,j.benefit_name,m.benefit_name,t.benefit_name) AS benefit_name,
  COALESCE(b.quota,c.quota,j.quota,m.quota,CAST(t.times AS TEXT)) AS quota,
@@ -10,10 +9,10 @@ const query = `SELECT t.id AS level_id,t.platform,t.level,
  LEFT JOIN card_details b ON b.platform=t.platform AND b.level=t.level
  ORDER BY t.id,m.rowid,j.rowid,c.rowid,b.rowid`
 
-export async function catalog(env,headers) {
+export async function catalog(env) {
  const {results}=await env.DB.prepare(query).all()
  const changes=await env.DB.prepare("SELECT reviewed,original,result,state FROM proposals WHERE state IN ('approved','deleted') ORDER BY reviewed").all()
- if(headers)headers['X-UPerk-Updated']=String(Math.max(built,changes.results.at(-1)?.reviewed||0))
+
  const levels=new Map(results.map(r=>[JSON.stringify([r.platform,r.level]),r.level_id]))
  const key=x=>JSON.stringify([x.platform,x.level,x.benefit_name])
  const rows=new Map(results.map(x=>[key(x),x]))
@@ -38,7 +37,12 @@ export async function publicAPI(req,env,path){
  if(!['GET','HEAD','OPTIONS'].includes(req.method))return new Response(null,{status:405})
  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Cache-Control':'no-cache'}
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
- const rows=await catalog(env,headers)
+ const updated_ms=(await env.DB.prepare('SELECT updated_ms FROM catalog_clock WHERE id=1').all()).results[0].updated_ms
+ headers['X-UPerk-Updated']=String(updated_ms)
+ headers['Access-Control-Expose-Headers']='X-UPerk-Updated'
+ headers['Cache-Control']='no-store'
+ if(path==='/api/catalog/version')return Response.json({updated_ms,updated_at:new Date(updated_ms).toISOString()},{headers})
+ const rows=await catalog(env)
  if(path==='/api/catalog.csv'){
   const escape=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"'
   const lines=rows.map(r=>[r.platform,r.level,r.benefit_name,r.quota,r.times,r.period,r.high_value===1?'是':r.high_value===0?'否':''].map(escape).join(','))

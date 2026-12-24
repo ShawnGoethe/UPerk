@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id),base=location.origin
 const promptBox=el('prompt')
-promptBox.value=`请为我接入 UPerk，无需登录或配对。读取 ${base}/skill.md?v=multi 并从 ${base}/api/catalog 下载完整 JSON 目录。先报告平台和等级数量，再问我持有哪些平台、等级、到期日、本期已用次数和提醒偏好。将个人记录保存在我的私有工作区，不上传给 UPerk。缺少信息先问我，不能把总额度当作余额。如果我要求贡献权益，先展示脱敏内容并得到我明确确认，再按说明提交。按我确认的时间设置未用完提醒，只有定时任务创建成功才说已开启。若不能联网、保存或定时，请说明限制。`
+promptBox.value=`请为我接入 UPerk，无需登录或配对。读取 ${base}/skill.md?v=sync2 。首次接入及每次查询、提醒前，先读取 ${base}/api/catalog/version 的 updated_ms。无缓存或时间不同就从 ${base}/api/catalog 全量更新权益目录，成功后保存版本，时间相同复用缓存。保留个人设置、使用历史及提醒。先报告平台和等级数量，再问我持有哪些平台、等级、到期日、本期已用次数和提醒偏好。将个人记录保存在我的私有工作区，不上传给 UPerk。缺少信息先问我，不能把总额度当作余额。如果我要求贡献权益，先展示脱敏内容并得到我明确确认，再按说明提交。按我确认的时间设置未用完提醒，只有定时任务创建成功才说已开启。若不能联网、保存或定时，请说明限制。`
 el('show').onclick=()=>{promptBox.hidden=!promptBox.hidden;el('show').textContent=promptBox.hidden?'查看指令':'收起指令'}
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(promptBox.value);el('msg').textContent='已复制，粘贴到助手对话即可。'}
@@ -9,7 +9,7 @@ el('copy').onclick=async()=>{
 const platform=el('platform'),level=el('level')
 function options(select,label,values){select.replaceChildren(new Option(label,''),...Array.from(new Set(values),x=>new Option(x,x)))}
 async function init(){
- const response=await fetch('/api/catalog?v=time1')
+ const response=await fetch('/api/catalog?v=sync2')
  const stamp=Number(response.headers.get('X-UPerk-Updated'))
  if(stamp){
  const date=new Date(stamp)

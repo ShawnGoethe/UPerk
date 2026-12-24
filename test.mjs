@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import worker from './worker.mjs'
 const db=new DatabaseSync(':memory:')
-for(const f of ['schema','templates','meituan','jd','ctrip','cards','review'])db.exec(readFileSync(f+'.sql','utf8'))
+for(const f of ['schema','templates','meituan','jd','ctrip','cards','review','catalog-clock'])db.exec(readFileSync(f+'.sql','utf8'))
 const env={DB:{prepare(q){const stmt=db.prepare(q);return {all:()=>({results:stmt.all()})}}}}
 const get=(p,method='GET')=>worker.fetch(new Request('https://example.org/api/'+p,{method}),env)
 const rows=await (await get('catalog')).json()
@@ -30,3 +30,15 @@ for(const p of ['me','benefits','keys'])assert.equal((await get(p)).status,401)
 assert.equal((await get('catalog','POST')).status,405)
 assert.equal((await get('register','POST')).status,403)
 console.log('catalog, CSV and authorization OK')
+const version=async()=> (await (await get('catalog/version')).json()).updated_ms
+const start=await version()
+assert.equal(Number((await get('catalog')).headers.get('X-UPerk-Updated')),start)
+db.exec("UPDATE jd_details SET quota=quota; INSERT INTO proposals(state) VALUES('pending'); UPDATE proposals SET state='rejected';")
+db.exec(readFileSync('catalog-clock.sql','utf8'))
+assert.equal(await version(),start)
+db.exec("UPDATE jd_details SET quota='测试' WHERE rowid=1")
+const after=await version()
+assert(after>start)
+db.exec("UPDATE proposals SET state='approved' WHERE id=1")
+assert(await version()>after)
+console.log('Version checks OK')

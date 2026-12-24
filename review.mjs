@@ -114,6 +114,7 @@ export async function review(req,env){
   if(d.state!=='rejected'){
    const rows=await catalog(env)
    if(!old&&item.issue&&x&&d.replace===true)old=rows.find(y=>same(x,y))||null
+   if(old&&x&&same(old,x)&&old.quota===x.quota&&old.high_value===x.high_value)fail('权益未发生变化',409)
    if(old&&!rows.some(y=>same(y,old)&&y.quota===old.quota&&y.high_value===old.high_value))fail('原记录已变更，请驳回后重新提交',409)
    if(!old&&d.state==='deleted')fail('只能删除已有权益')
    if(x&&rows.some(y=>same(x,y)&&(!old||!same(y,old))))fail('权益重复，请从原记录纠错',409)
@@ -124,3 +125,4 @@ export async function review(req,env){
  }
  fail('未找到',404)
 }
+
