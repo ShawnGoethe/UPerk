@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import worker from './worker.mjs'
 const sqlite=new DatabaseSync(':memory:')
-for(const file of ['schema','templates','meituan','jd','ctrip','review'])sqlite.exec(readFileSync(file+'.sql','utf8'))
+for(const file of ['schema','templates','meituan','jd','ctrip','cards','review'])sqlite.exec(readFileSync(file+'.sql','utf8'))
 const env={ADMIN_ID:'123',DB:{batch:arr=>arr.map(s=>s.run()),prepare(q){
  const s=sqlite.prepare(q);let a=[]
  return {bind(...v){a=v;return this},all(){return {results:s.all(...a)}},run(){return {meta:s.run(...a)}},first(key){const x=s.get(...a);return key?x?.[key]:x}}

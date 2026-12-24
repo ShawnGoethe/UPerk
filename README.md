@@ -21,7 +21,7 @@
 | /api/catalog | 全部平台与等级的 JSON 数组，无分页 |
 | /api/catalog.csv | UTF-8 CSV，含次数及周期 |
 
-初始目录有 10 个平台、34 组等级。美团 6 个等级共 66 条明细，京东 PLUS 收录 17 条明细（外卖月卡与餐补分列），携程 7 档共 119 条，其余 20 组待补充。高价值标签为整理建议。空次数不代表零次。导出的目录不包含任何用户信息。助手侧的数据存储与隐私取决于所用服务。
+初始目录有 10 个平台、35 组等级。美团 6 个等级共 66 条明细，京东 PLUS 收录 17 条明细（外卖月卡与餐补分列），携程 7 档共 119 条，农业银行 VISA尊然白金卡（精粹）10 条，其余 20 组待补充。高价值标签为整理建议。空次数不代表零次。导出的目录不包含任何用户信息。助手侧的数据存储与隐私取决于所用服务。
 
 ## 部署
 
@@ -37,6 +37,7 @@ npx wrangler d1 execute uperk --remote --file templates.sql
 npx wrangler d1 execute uperk --remote --file meituan.sql
 npx wrangler d1 execute uperk --remote --file jd.sql
 npx wrangler d1 execute uperk --remote --file ctrip.sql
+npx wrangler d1 execute uperk --remote --file cards.sql
 npx wrangler d1 execute uperk --remote --file review.sql
 npx wrangler deploy
 ~~~

@@ -1,12 +1,13 @@
 const query = `SELECT t.id AS level_id,t.platform,t.level,
- COALESCE(c.benefit_name,j.benefit_name,m.benefit_name,t.benefit_name) AS benefit_name,
- COALESCE(c.quota,j.quota,m.quota,CAST(t.times AS TEXT)) AS quota,
- COALESCE(c.high_value,j.high_value,m.high_value,t.high_value) AS high_value
+ COALESCE(b.benefit_name,c.benefit_name,j.benefit_name,m.benefit_name,t.benefit_name) AS benefit_name,
+ COALESCE(b.quota,c.quota,j.quota,m.quota,CAST(t.times AS TEXT)) AS quota,
+ COALESCE(b.high_value,c.high_value,j.high_value,m.high_value,t.high_value) AS high_value
  FROM catalog_templates t LEFT JOIN meituan_details m
  ON t.platform='美团会员' AND m.level=t.level
  LEFT JOIN jd_details j ON t.platform='京东 PLUS 会员' AND t.level='PLUS 会员'
  LEFT JOIN ctrip_details c ON t.platform='携程会员' AND c.level=t.level
- ORDER BY t.id,m.rowid,j.rowid,c.rowid`
+ LEFT JOIN card_details b ON b.platform=t.platform AND b.level=t.level
+ ORDER BY t.id,m.rowid,j.rowid,c.rowid,b.rowid`
 
 export async function catalog(env) {
  const {results}=await env.DB.prepare(query).all()
@@ -25,6 +26,8 @@ export async function catalog(env) {
   rows.set(key(x),{level_id:levels.get(group),...x})
  }
  return [...rows.values()].sort((a,b)=>a.level_id-b.level_id).map(r=>{
+  const limit=r.quota?.match(/^每(天|年)(?:限|至高)([0-9]+)次$/)
+  if(limit)return {...r,times:Number(limit[2]),period:limit[1]}
   const parts=r.quota?.match(/^(\d+)次\/(年|半年|季度|月)$/)
   return {...r,times:parts?Number(parts[1]):(/^共\d+次$/.test(r.quota)?Number(r.quota.slice(1,-1)):null),period:parts?.[2]??null}
  })
