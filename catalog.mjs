@@ -1,0 +1,26 @@
+const query = `SELECT t.id AS level_id,t.platform,t.level,
+ COALESCE(m.benefit_name,t.benefit_name) AS benefit_name,
+ COALESCE(m.quota,CAST(t.times AS TEXT)) AS quota,
+ COALESCE(m.high_value,t.high_value) AS high_value
+ FROM catalog_templates t LEFT JOIN meituan_details m
+ ON t.platform='美团会员' AND m.level=t.level ORDER BY t.id,m.rowid`
+
+export async function catalog(env) {
+ const {results}=await env.DB.prepare(query).all()
+ return results.map(r=>{
+  const parts=r.quota?.match(/^(\d+)次\/(年|半年|季度|月)$/)
+  return {...r,times:parts?Number(parts[1]):null,period:parts?.[2]??null}
+ })
+}
+export async function publicAPI(req,env,path){
+ if(!['GET','HEAD','OPTIONS'].includes(req.method))return new Response(null,{status:405})
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Cache-Control':'public, max-age=300'}
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
+ const rows=await catalog(env)
+ if(path==='/api/catalog.csv'){
+  const escape=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"'
+  const lines=rows.map(r=>[r.platform,r.level,r.benefit_name,r.quota,r.times,r.period,r.high_value===1?'是':r.high_value===0?'否':''].map(escape).join(','))
+  return new Response('\uFEFF平台,等级,权益名称,额度说明,次数,周期,高价值建议\r\n'+lines.join('\r\n'),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="uperk.csv"'}})
+ }
+ return Response.json(rows,{headers})
+}

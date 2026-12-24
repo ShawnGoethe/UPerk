@@ -1,3 +1,4 @@
+import {publicAPI} from './catalog.mjs'
 import {randomBytes,createHash,timingSafeEqual,pbkdf2Sync} from 'node:crypto'
 import {Buffer} from 'node:buffer'
 const random=()=>randomBytes(32).toString('hex')
@@ -70,6 +71,8 @@ function parseCSV(s){
 }
 async function handle(req,env){
  const url=new URL(req.url),p=url.pathname,m=req.method,route=m+' '+p
+ if(['/api/catalog','/api/catalog.csv'].includes(p))return publicAPI(req,env,p)
+ if(p==='/api/register')return reply({error:'请直接使用公共目录'},403)
  if(!p.startsWith('/api/'))return env.ASSETS.fetch(req)
  const sql=(s,...args)=>env.DB.prepare(s).bind(...args)
  let d={}
@@ -138,3 +141,4 @@ export default {async fetch(req,env){
   return reply({error:'服务器发生错误'},500)
  }
 }}
+

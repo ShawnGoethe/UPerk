@@ -8,3 +8,6 @@ wrangler.jsonc
 node_modules/
 __pycache__/
 *.zip
+
+uperk/
+profile.json
