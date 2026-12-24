@@ -1,17 +1,18 @@
 const query = `SELECT t.id AS level_id,t.platform,t.level,
- COALESCE(j.benefit_name,m.benefit_name,t.benefit_name) AS benefit_name,
- COALESCE(j.quota,m.quota,CAST(t.times AS TEXT)) AS quota,
- COALESCE(j.high_value,m.high_value,t.high_value) AS high_value
+ COALESCE(c.benefit_name,j.benefit_name,m.benefit_name,t.benefit_name) AS benefit_name,
+ COALESCE(c.quota,j.quota,m.quota,CAST(t.times AS TEXT)) AS quota,
+ COALESCE(c.high_value,j.high_value,m.high_value,t.high_value) AS high_value
  FROM catalog_templates t LEFT JOIN meituan_details m
  ON t.platform='美团会员' AND m.level=t.level
  LEFT JOIN jd_details j ON t.platform='京东 PLUS 会员' AND t.level='PLUS 会员'
- ORDER BY t.id,m.rowid,j.rowid`
+ LEFT JOIN ctrip_details c ON t.platform='携程会员' AND c.level=t.level
+ ORDER BY t.id,m.rowid,j.rowid,c.rowid`
 
 export async function catalog(env) {
  const {results}=await env.DB.prepare(query).all()
  return results.map(r=>{
   const parts=r.quota?.match(/^(\d+)次\/(年|半年|季度|月)$/)
-  return {...r,times:parts?Number(parts[1]):null,period:parts?.[2]??null}
+  return {...r,times:parts?Number(parts[1]):(/^共\d+次$/.test(r.quota)?Number(r.quota.slice(1,-1)):null),period:parts?.[2]??null}
  })
 }
 export async function publicAPI(req,env,path){

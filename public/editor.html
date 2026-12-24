@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UPerk 本地编辑</title>
+<link rel="stylesheet" href="/style.css"><style>td:focus{outline:2px solid teal;background:#effffa}td{white-space:pre-wrap}td button{margin:0;padding:4px 8px}#bar{background:#f8faf7;padding-bottom:10px}th:last-child{width:72px}</style>
+<header><strong><i>U</i> 本地副本</strong><span id="status" role="status"></span></header>
+<p>点击单元格直接编辑。修改仅保存在当前浏览器，清理浏览器数据前请导出备份。次数请写成「2次/月」或「共2次」。</p>
+<div id="bar"><input type="search" id="search" placeholder="搜索平台、等级、权益"><button id="add">新增行</button><button id="export">导出全部 CSV</button><button id="reset">恢复公共目录</button></div>
+<table><thead><tr><th>平台</th><th>等级</th><th>权益名称</th><th>次数 / 条件</th><th>高价值</th><th>操作</th></tr></thead><tbody></tbody></table>
+<script>
+const $=id=>document.getElementById(id),key='uperk.local.v1',body=document.querySelector('tbody')
+let rows,source
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(rows));$('status').textContent='已保存到本机 · '+rows.length+' 行'}
+ catch{$('status').textContent='无法自动保存，请导出 CSV'}
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase()
+ body.replaceChildren()
+ for(const r of rows){
+ if(!r.join(' ').toLowerCase().includes(q))continue
+ const tr=body.insertRow()
+ for(let i=0;i<4;i++){
+ const cell=tr.insertCell();cell.textContent=r[i];cell.contentEditable='plaintext-only'
+ cell.oninput=()=>{r[i]=cell.innerText.trim();save()}
+ }
+ const box=document.createElement('select')
+ for(const label of ['','是','否'])box.add(new Option(label||'—',label))
+ box.value=r[4];box.onchange=()=>{r[4]=box.value;save()};tr.insertCell().append(box)
+ const del=document.createElement('button');del.textContent='删除';tr.insertCell().append(del)
+ del.onclick=()=>{if(confirm('从本地副本删除这一行？')){rows.splice(rows.indexOf(r),1);save();render()}}
+ }
+}
+async function start(){
+ let draft
+ try{draft=JSON.parse(localStorage.getItem(key))}catch{}
+ const load=async()=>{const data=window.seed||await (await fetch('/api/catalog')).json();return data.map(x=>[x.platform,x.level,x.benefit_name||'',x.quota||'',x.high_value===1?'是':x.high_value===0?'否':''])}
+ rows=draft||await load()
+ $('status').textContent=(draft?'本地草稿':'公共目录副本')+' · '+rows.length+' 行'
+ $('search').oninput=render
+ $('add').onclick=()=>{$('search').value='';rows.unshift(['','','','','']);save();render();body.rows[0].cells[0].focus()}
+ $('reset').onclick=async()=>{if(confirm('用公共目录覆盖本地修改？请先导出备份。')){try{rows=await load();$('search').value='';save();render()}catch{alert('加载失败，保留原副本')}}}
+ $('export').onclick=()=>{
+ const csv=[['平台','等级','权益名称','次数或说明','高价值建议'],...rows].map(r=>r.map(v=>'"'+v.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='UPerk-local.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+ render()
+}
+start().catch(()=>$('status').textContent='请刷新重试')
+</script></html>
