@@ -1,9 +1,11 @@
 const query = `SELECT t.id AS level_id,t.platform,t.level,
- COALESCE(m.benefit_name,t.benefit_name) AS benefit_name,
- COALESCE(m.quota,CAST(t.times AS TEXT)) AS quota,
- COALESCE(m.high_value,t.high_value) AS high_value
+ COALESCE(j.benefit_name,m.benefit_name,t.benefit_name) AS benefit_name,
+ COALESCE(j.quota,m.quota,CAST(t.times AS TEXT)) AS quota,
+ COALESCE(j.high_value,m.high_value,t.high_value) AS high_value
  FROM catalog_templates t LEFT JOIN meituan_details m
- ON t.platform='美团会员' AND m.level=t.level ORDER BY t.id,m.rowid`
+ ON t.platform='美团会员' AND m.level=t.level
+ LEFT JOIN jd_details j ON t.platform='京东 PLUS 会员' AND t.level='PLUS 会员'
+ ORDER BY t.id,m.rowid,j.rowid`
 
 export async function catalog(env) {
  const {results}=await env.DB.prepare(query).all()

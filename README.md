@@ -21,7 +21,7 @@
 | /api/catalog | 全部平台与等级的 JSON 数组，无分页 |
 | /api/catalog.csv | UTF-8 CSV，含次数及周期 |
 
-初始目录有 12 个平台、39 组等级。美团 6 个等级共 66 条明细，其余 33 组待补充。高价值标签为整理建议。空次数不代表零次。导出的目录不包含任何用户信息。助手侧的数据存储与隐私取决于所用服务。
+初始目录有 12 个平台、39 组等级。美团 6 个等级共 66 条明细，京东 PLUS 收录 17 条明细（外卖月卡与餐补分列），其余 32 组待补充。高价值标签为整理建议。空次数不代表零次。导出的目录不包含任何用户信息。助手侧的数据存储与隐私取决于所用服务。
 
 ## 部署
 
@@ -35,7 +35,8 @@ npx wrangler d1 create uperk
 npx wrangler d1 execute uperk --remote --file schema.sql
 npx wrangler d1 execute uperk --remote --file templates.sql
 npx wrangler d1 execute uperk --remote --file meituan.sql
+npx wrangler d1 execute uperk --remote --file jd.sql
 npx wrangler deploy
 ~~~
 
-首页自动使用当前域名生成指令。现有站点更新无需重建表。旧版私有接口继续要求授权，注册已关闭，旧数据不会自动迁移至助手。skills/legacy_tracker.py 仅供已有密钥的旧版用户使用。请勿将个人台账保存在公开仓库中。
+首页自动使用当前域名生成指令。旧站点首次升级京东目录时先执行 jd.sql。旧版私有接口继续要求授权，注册已关闭，旧数据不会自动迁移至助手。skills/legacy_tracker.py 仅供已有密钥的旧版用户使用。请勿将个人台账保存在公开仓库中。
