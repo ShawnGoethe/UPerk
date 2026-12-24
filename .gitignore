@@ -1,0 +1,10 @@
+.wrangler/
+wrangler.jsonc
+.env*
+.dev.vars*
+*.sqlite*
+*.db*
+*.log
+node_modules/
+__pycache__/
+*.zip
