@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id),base=location.origin
 const promptBox=el('prompt')
-promptBox.value=`请为我接入 UPerk，无需登录或配对。读取 ${base}/skill.md?v=review1 并从 ${base}/api/catalog 下载完整 JSON 目录。先报告平台和等级数量，再问我持有哪些平台、等级、到期日、本期已用次数和提醒偏好。将个人记录保存在我的私有工作区，不上传给 UPerk。缺少信息先问我，不能把总额度当作余额。如果我要求贡献权益，先展示脱敏内容并得到我明确确认，再按说明提交。按我确认的时间设置未用完提醒，只有定时任务创建成功才说已开启。若不能联网、保存或定时，请说明限制。`
+promptBox.value=`请为我接入 UPerk，无需登录或配对。读取 ${base}/skill.md?v=utf8 并从 ${base}/api/catalog 下载完整 JSON 目录。先报告平台和等级数量，再问我持有哪些平台、等级、到期日、本期已用次数和提醒偏好。将个人记录保存在我的私有工作区，不上传给 UPerk。缺少信息先问我，不能把总额度当作余额。如果我要求贡献权益，先展示脱敏内容并得到我明确确认，再按说明提交。按我确认的时间设置未用完提醒，只有定时任务创建成功才说已开启。若不能联网、保存或定时，请说明限制。`
 el('show').onclick=()=>{promptBox.hidden=!promptBox.hidden;el('show').textContent=promptBox.hidden?'查看指令':'收起指令'}
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(promptBox.value);el('msg').textContent='已复制，粘贴到助手对话即可。'}
@@ -51,3 +51,4 @@ async function init(){
  platform.onchange();level.onchange=el('high').onchange=el('q').oninput=render
 }
 init().catch(()=>{el('stats').textContent='目录加载失败，请刷新重试。';el('updated').textContent='暂不可用'})
+
