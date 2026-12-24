@@ -14,9 +14,23 @@ async function init(){
  const rows=await response.json()
  options(platform,'全部平台',rows.map(x=>x.platform))
  el('stats').textContent=[platform.length-1+' 个平台',new Set(rows.map(x=>x.level_id)).size+' 组等级',rows.filter(x=>x.benefit_name).length+' 条明细',rows.filter(x=>!x.benefit_name).length+' 组待补充'].join('  ·  ')
+ const categories={
+  '快递':/快递|寄件|寄递|寄送|寄包裹|寄快件|顺丰|邮寄/,
+  '外卖':/外卖|餐补券|餐食配送/,
+ }
+ let current=''
+ const tabs=Object.keys(categories).map(name=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent=name
+  button.onclick=()=>{current=current===name?'':name;render()}
+  el('quick').append(button)
+  return button
+ })
  function render(){
+ for(const tab of tabs)tab.setAttribute('aria-pressed',String(current===tab.textContent))
  const q=el('q').value.trim().toLowerCase()
- const items=rows.filter(x=>(!platform.value||x.platform===platform.value)&&(!level.value||x.level===level.value)&&(!el('high').checked||x.high_value===1)&&[x.platform,x.level,x.benefit_name,x.quota].join(' ').toLowerCase().includes(q))
+ const items=rows.filter(x=>(!current||categories[current].test([x.benefit_name,x.quota].join(" ")))&&(!platform.value||x.platform===platform.value)&&(!level.value||x.level===level.value)&&(!el('high').checked||x.high_value===1)&&[x.platform,x.level,x.benefit_name,x.quota].join(' ').toLowerCase().includes(q))
  document.querySelector('tbody').replaceChildren(...items.map(x=>{
  const tr=document.createElement('tr')
  for(const v of [x.platform,x.level,x.benefit_name||'待补充',x.quota??'—',x.high_value===1?'★ 高价值':'—'])tr.insertCell().textContent=v
