@@ -118,7 +118,7 @@ export async function review(req,env){
    if(!old&&d.state==='deleted')fail('只能删除已有权益')
    if(x&&rows.some(y=>same(x,y)&&(!old||!same(y,old))))fail('权益重复，请从原记录纠错',409)
   }
-  const r=await db("UPDATE proposals SET original=?,state=?,result=?,image=NULL,actor=?,reviewed=? WHERE id=? AND state='pending' AND (SELECT coalesce(max(reviewed),0) FROM proposals)=?",old?JSON.stringify(old):null,d.state,x?JSON.stringify(x):null,env.ADMIN_ID,version+1,item.id,version).run()
+  const r=await db("UPDATE proposals SET original=?,state=?,result=?,image=NULL,actor=?,reviewed=? WHERE id=? AND state='pending' AND (SELECT coalesce(max(reviewed),0) FROM proposals)=?",old?JSON.stringify(old):null,d.state,x?JSON.stringify(x):null,env.ADMIN_ID,Math.max(Date.now(),version+1),item.id,version).run()
   if(!r.meta.changes)fail('请刷新重试',409)
   return reply({ok:true})
  }

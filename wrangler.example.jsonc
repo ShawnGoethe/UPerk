@@ -20,5 +20,8 @@
   "vars": {
     "ADMIN_ID": "",
     "REPO_ID": ""
+  },
+  "build": {
+    "command": "node stamp.mjs"
   }
 }

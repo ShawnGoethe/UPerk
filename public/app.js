@@ -9,7 +9,13 @@ el('copy').onclick=async()=>{
 const platform=el('platform'),level=el('level')
 function options(select,label,values){select.replaceChildren(new Option(label,''),...Array.from(new Set(values),x=>new Option(x,x)))}
 async function init(){
- const response=await fetch('/api/catalog')
+ const response=await fetch('/api/catalog?v=time1')
+ const stamp=Number(response.headers.get('X-UPerk-Updated'))
+ if(stamp){
+ const date=new Date(stamp)
+ el('updated').dateTime=date.toISOString()
+ el('updated').textContent=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date)
+ }else el('updated').textContent='暂不可用'
  if(!response.ok)throw Error()
  const rows=await response.json()
  options(platform,'全部平台',rows.map(x=>x.platform))
@@ -44,4 +50,4 @@ async function init(){
  platform.onchange=()=>{options(level,'全部等级',rows.filter(x=>!platform.value||x.platform===platform.value).map(x=>x.level));render()}
  platform.onchange();level.onchange=el('high').onchange=el('q').oninput=render
 }
-init().catch(()=>el('stats').textContent='目录加载失败，请刷新重试。')
+init().catch(()=>{el('stats').textContent='目录加载失败，请刷新重试。';el('updated').textContent='暂不可用'})
